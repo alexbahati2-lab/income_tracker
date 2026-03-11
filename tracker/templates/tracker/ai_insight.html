@@ -1,0 +1,80 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}AI Insight - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">🤖 AI Financial Insight</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>💡 Automatic Insights</h5>
+            </div>
+            <div class="card-body">
+                {% if insights %}
+                <ul class="list-group list-group-flush">
+                    {% for insight in insights %}
+                    <li class="list-group-item">{{ insight }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Add some transactions to get personalized insights!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>❓ Ask Me Anything</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="query" class="form-label">Ask about your finances:</label>
+                        <input type="text" class="form-control" id="query" name="query" placeholder="e.g., How much did I spend on food?" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Ask AI</button>
+                </form>
+                {% if response %}
+                <div class="mt-3">
+                    <h6>AI Response:</h6>
+                    <div class="alert alert-info">{{ response }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>📊 Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Total Income:</strong> KSh {{ total_income|default:0 }}</p>
+                <p><strong>Total Expenses:</strong> KSh {{ total_expense|default:0 }}</p>
+                <p><strong>Net Balance:</strong> KSh {{ balance|default:0 }}</p>
+                <p><strong>Transactions:</strong> {{ transaction_count|default:0 }}</p>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>💬 Sample Questions</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li>• "What is my total income?"</li>
+                    <li>• "How much did I spend on groceries?"</li>
+                    <li>• "What is my net balance?"</li>
+                    <li>• "What is my top expense category?"</li>
+                    <li>• "What is my average daily expense?"</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

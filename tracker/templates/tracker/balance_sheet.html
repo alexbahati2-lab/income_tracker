@@ -1,0 +1,40 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}Balance Sheet - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">Balance Sheet</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Total Income</h5>
+                <p class="text-success fw-bold">KSh {{ income_total }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Total Expenses</h5>
+                <p class="text-danger fw-bold">KSh {{ expense_total }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Net Balance</h5>
+                <p class="text-primary fw-bold">KSh {{ balance }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <h3>Summary</h3>
+    <p>This balance sheet provides an overview of your financial position, showing total income, total expenses, and the resulting net balance.</p>
+</div>
+{% endblock %}

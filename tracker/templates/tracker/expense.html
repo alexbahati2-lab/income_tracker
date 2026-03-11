@@ -1,0 +1,98 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}Expense - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">Expense Management</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h5>Add Expense</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Amount</label>
+                    <input type="number" name="amount" class="form-control" step="0.01" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <input type="text" name="category" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Note</label>
+                    <input type="text" name="note" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-control" value="{{ today }}" required>
+                </div>
+                <button type="submit" class="btn btn-danger w-100">Add Expense</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h3>Expense Records</h3>
+        <div class="table-responsive mb-4">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Note</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>KSh {{ record.amount }}</td>
+                        <td>{{ record.category }}</td>
+                        <td>{{ record.note }}</td>
+                        <td>{{ record.date }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">No expense records yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <h3>Expense Breakdown</h3>
+        <canvas id="expenseChart"></canvas>
+    </div>
+</div>
+
+<script>
+const labels = JSON.parse('{{ chart_labels_json|default:"[]"|escapejs }}');
+const data = JSON.parse('{{ chart_data_json|default:"[]"|escapejs }}');
+
+const canvas = document.getElementById("expenseChart");
+if (canvas && labels.length > 0) {
+    const ctx = canvas.getContext("2d");
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Expense by Category (KSh)",
+                data: data,
+                backgroundColor: "rgba(255,99,132,0.2)",
+                borderColor: "rgba(255,99,132,1)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

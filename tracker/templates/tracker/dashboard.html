@@ -1,0 +1,264 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">Dashboard</h1>
+
+<!-- Summary Cards -->
+<h3>Financial Summary</h3>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Income</h5>
+                <p class="text-success fw-bold">KSh {{ income_total }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Expense</h5>
+                <p class="text-danger fw-bold">KSh {{ expense_total }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Net Balance</h5>
+                <p class="text-primary fw-bold">KSh {{ balance }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<h3>Recent Transactions</h3>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Category</th>
+                <th>Note</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.type }}</td>
+                <td>KSh {{ record.amount }}</td>
+                <td>{{ record.category }}</td>
+                <td>{{ record.note }}</td>
+                <td>{{ record.date }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No transactions yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Chart -->
+<h3>Expense Breakdown</h3>
+<canvas id="expenseChart"></canvas>
+
+<!-- Floating Action Button -->
+<div class="fab-container">
+    <div class="fab fab-icon-holder" id="fab">
+        <i class="fas fa-plus"></i>
+    </div>
+    <ul class="fab-options" id="fab-options">
+        <li>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#incomeModal">
+                <i class="fas fa-plus"></i> Income
+            </a>
+        </li>
+        <li>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#expenseModal">
+                <i class="fas fa-minus"></i> Expense
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'analyzer' %}">
+                <i class="fas fa-chart-pie"></i> Analyzer
+            </a>
+        </li>
+    </ul>
+</div>
+
+<!-- Income Modal -->
+<div class="modal fade" id="incomeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Income</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="type" value="Income">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" name="amount" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <input type="text" name="category" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Note</label>
+                        <input type="text" name="note" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Add Income</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal fade" id="expenseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Expense</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="type" value="Expense">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" name="amount" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <input type="text" name="category" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Note</label>
+                        <input type="text" name="note" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Add Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.fab-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+.fab {
+    width: 60px;
+    height: 60px;
+    background: #007bff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: transform 0.3s;
+}
+.fab-options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    bottom: 70px;
+    right: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+}
+.fab-options li {
+    margin-bottom: 10px;
+}
+.fab-options a {
+    display: flex;
+    align-items: center;
+    background: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 25px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    transition: background 0.3s;
+}
+.fab-options a:hover {
+    background: #0056b3;
+}
+.fab-container.active .fab-options {
+    opacity: 1;
+    visibility: visible;
+}
+.fab-container.active .fab {
+    transform: rotate(45deg);
+}
+</style>
+
+<script>
+document.getElementById('fab').addEventListener('click', function() {
+    document.querySelector('.fab-container').classList.toggle('active');
+});
+</script>
+
+<script>
+const labels = JSON.parse('{{ chart_labels_json|default:"[]"|escapejs }}');
+const data = JSON.parse('{{ chart_data_json|default:"[]"|escapejs }}');
+
+const canvas = document.getElementById("expenseChart");
+if (canvas && labels.length > 0) {
+    const ctx = canvas.getContext("2d");
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Expense by Category (KSh)",
+                data: data,
+                backgroundColor: "rgba(255,99,132,0.2)",
+                borderColor: "rgba(255,99,132,1)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

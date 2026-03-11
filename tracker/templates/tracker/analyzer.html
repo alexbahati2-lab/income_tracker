@@ -1,0 +1,75 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}Analyzer - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">Financial Analyzer</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <h3>Income Breakdown</h3>
+        <canvas id="incomePie"></canvas>
+    </div>
+    <div class="col-md-6">
+        <h3>Expense Breakdown</h3>
+        <canvas id="expensePie"></canvas>
+    </div>
+</div>
+
+<<script>
+
+const incomeLabels = JSON.parse('{{ income_labels|escapejs }}');
+const incomeData = JSON.parse('{{ income_data|escapejs }}');
+const expenseLabels = JSON.parse('{{ expense_labels|escapejs }}');
+const expenseData = JSON.parse('{{ expense_data|escapejs }}');
+
+if (incomeLabels.length > 0) {
+    new Chart(document.getElementById('incomePie'), {
+        type: 'pie',
+        data: {
+            labels: incomeLabels,
+            datasets: [{
+                data: incomeData,
+                backgroundColor: [
+                    '#FF6384',
+                    '#36A2EB',
+                    '#FFCE56',
+                    '#4BC0C0',
+                    '#9966FF',
+                    '#FF9F40'
+                ]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+}
+
+if (expenseLabels.length > 0) {
+    new Chart(document.getElementById('expensePie'), {
+        type: 'pie',
+        data: {
+            labels: expenseLabels,
+            datasets: [{
+                data: expenseData,
+                backgroundColor: [
+                    '#FF6384',
+                    '#36A2EB',
+                    '#FFCE56',
+                    '#4BC0C0',
+                    '#9966FF',
+                    '#FF9F40'
+                ]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+}
+
+</script>
+
+{% endblock %}

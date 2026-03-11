@@ -1,0 +1,26 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}Net Balance - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">Net Balance</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h2 class="card-title">Current Net Balance</h2>
+                <p class="text-primary display-4 fw-bold">KSh {{ balance }}</p>
+                {% if balance > 0 %}
+                <p class="text-success">You're in profit!</p>
+                {% elif balance < 0 %}
+                <p class="text-danger">You're in deficit.</p>
+                {% else %}
+                <p class="text-muted">Balanced.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
