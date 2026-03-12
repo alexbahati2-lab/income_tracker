@@ -17,59 +17,60 @@
     </div>
 </div>
 
-<<script>
+<script>
+const incomeLabels = JSON.parse('{{ income_labels|default:"[]" |escapejs }}');
+const incomeData = JSON.parse('{{ income_data|default:"[]" |escapejs }}');
+const expenseLabels = JSON.parse('{{ expense_labels|default:"[]" |escapejs }}');
+const expenseData = JSON.parse('{{ expense_data|default:"[]" |escapejs }}');
 
-const incomeLabels = JSON.parse('{{ income_labels|escapejs }}');
-const incomeData = JSON.parse('{{ income_data|escapejs }}');
-const expenseLabels = JSON.parse('{{ expense_labels|escapejs }}');
-const expenseData = JSON.parse('{{ expense_data|escapejs }}');
-
-if (incomeLabels.length > 0) {
-    new Chart(document.getElementById('incomePie'), {
-        type: 'pie',
-        data: {
-            labels: incomeLabels,
-            datasets: [{
-                data: incomeData,
-                backgroundColor: [
-                    '#FF6384',
-                    '#36A2EB',
-                    '#FFCE56',
-                    '#4BC0C0',
-                    '#9966FF',
-                    '#FF9F40'
-                ]
-            }]
-        },
-        options: {
-            responsive: true
-        }
-    });
+try {
+    if (incomeLabels && incomeLabels.length > 0) {
+        new Chart(document.getElementById('incomePie'), {
+            type: 'pie',
+            data: {
+                labels: incomeLabels,
+                datasets: [{
+                    data: incomeData,
+                    backgroundColor: [
+                        '#FF6384',
+                        '#36A2EB',
+                        '#FFCE56',
+                        '#4BC0C0',
+                        '#9966FF',
+                        '#FF9F40'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    }
+    if (expenseLabels && expenseLabels.length > 0) {
+        new Chart(document.getElementById('expensePie'), {
+            type: 'pie',
+            data: {
+                labels: expenseLabels,
+                datasets: [{
+                    data: expenseData,
+                    backgroundColor: [
+                        '#FF6384',
+                        '#36A2EB',
+                        '#FFCE56',
+                        '#4BC0C0',
+                        '#9966FF',
+                        '#FF9F40'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    }
+} catch (error) {
+    console.warn('Error initializing charts:', error);
 }
-
-if (expenseLabels.length > 0) {
-    new Chart(document.getElementById('expensePie'), {
-        type: 'pie',
-        data: {
-            labels: expenseLabels,
-            datasets: [{
-                data: expenseData,
-                backgroundColor: [
-                    '#FF6384',
-                    '#36A2EB',
-                    '#FFCE56',
-                    '#4BC0C0',
-                    '#9966FF',
-                    '#FF9F40'
-                ]
-            }]
-        },
-        options: {
-            responsive: true
-        }
-    });
-}
-
 </script>
 
 {% endblock %}

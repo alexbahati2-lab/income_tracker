@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: income-tracker
+    env: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn income_tracker.wsgi:application --bind 0.0.0.0:$PORT --workers 1
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.11"
+databases:
+  - name: postgres
+    plan: free
+    ipAllowList: []

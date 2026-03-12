@@ -24,7 +24,12 @@ A simple Django web app for tracking personal income and expenses.
 3. Activate: `venv\Scripts\activate` (Windows)
 4. Install dependencies: `pip install -r requirements.txt`
 5. Run migrations: `python manage.py migrate`
-6. Run server: `python manage.py runserver`
+- Create a superuser (optional, for admin access): `python manage.py createsuperuser`
+- Run server: `python manage.py runserver`
+
+### Authentication
+
+Users can register and log in to manage their finances. The app shows the logged-in username in the navbar and restricts the dashboard to authenticated users.
 
 ## Deployment on Render
 

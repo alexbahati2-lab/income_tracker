@@ -232,33 +232,37 @@ document.getElementById('fab').addEventListener('click', function() {
 </script>
 
 <script>
-const labels = JSON.parse('{{ chart_labels_json|default:"[]"|escapejs }}');
-const data = JSON.parse('{{ chart_data_json|default:"[]"|escapejs }}');
+try {
+    const labels = JSON.parse('{{ chart_labels_json|default:"[]"|escapejs }}');
+    const data = JSON.parse('{{ chart_data_json|default:"[]"|escapejs }}');
 
-const canvas = document.getElementById("expenseChart");
-if (canvas && labels.length > 0) {
-    const ctx = canvas.getContext("2d");
-    new Chart(ctx, {
-        type: "bar",
-        data: {
-            labels: labels,
-            datasets: [{
-                label: "Expense by Category (KSh)",
-                data: data,
-                backgroundColor: "rgba(255,99,132,0.2)",
-                borderColor: "rgba(255,99,132,1)",
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
+    const canvas = document.getElementById("expenseChart");
+    if (canvas && labels.length > 0) {
+        const ctx = canvas.getContext("2d");
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Expense by Category (KSh)",
+                    data: data,
+                    backgroundColor: "rgba(255,99,132,0.2)",
+                    borderColor: "rgba(255,99,132,1)",
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
                 }
             }
-        }
-    });
+        });
+    }
+} catch (error) {
+    console.warn('Error initializing expense chart:', error);
 }
 </script>
 {% endblock %}
