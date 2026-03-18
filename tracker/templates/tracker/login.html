@@ -17,6 +17,10 @@
             <div class="mb-3">
                 {{ form.password.label_tag }}
                 {{ form.password }}
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="showPassword" onchange="togglePassword('id_password')">
+                    <label class="form-check-label" for="showPassword">Show Password</label>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary">Login</button>
         </form>
