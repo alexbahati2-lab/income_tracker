@@ -8,6 +8,12 @@ from .models import Record
 import json
 import re
 from datetime import date, timedelta
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.authtoken.models import Token
+from .serializers import RecordSerializer, UserSerializer, AuthTokenSerializer
 
 
 def get_user_financial_summary(user):
@@ -323,3 +329,128 @@ def logout_view(request):
     logout(request)
     messages.success(request, 'You have been logged out.')
     return redirect('login')
+
+
+# API Views for Flutter
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def api_register(request):
+    form = UserCreationForm(request.data)
+    if form.is_valid():
+        user = form.save()
+        token, created = Token.objects.get_or_create(user=user)
+        serializer = AuthTokenSerializer({'token': token.key, 'user': user})
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(form.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def api_login(request):
+    form = AuthenticationForm(data=request.data)
+    if form.is_valid():
+        user = form.get_user()
+        login(request, user)
+        token, created = Token.objects.get_or_create(user=user)
+        serializer = AuthTokenSerializer({'token': token.key, 'user': user})
+        return Response(serializer.data)
+    return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_logout(request):
+    request.user.auth_token.delete()
+    logout(request)
+    return Response({'detail': 'Successfully logged out.'})
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def api_records(request):
+    if request.method == 'GET':
+        records = Record.objects.filter(user=request.user)
+        type_filter = request.query_params.get('type')
+        category_filter = request.query_params.get('category')
+        from_date = request.query_params.get('from_date')
+        to_date = request.query_params.get('to_date')
+        if type_filter:
+            records = records.filter(type=type_filter)
+        if category_filter:
+            records = records.filter(category__icontains=category_filter)
+        if from_date:
+            records = records.filter(date__gte=from_date)
+        if to_date:
+            records = records.filter(date__lte=to_date)
+        serializer = RecordSerializer(records, many=True)
+        return Response(serializer.data)
+    elif request.method == 'POST':
+        serializer = RecordSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(user=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET', 'PUT', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def api_record_detail(request, pk):
+    try:
+        record = Record.objects.get(pk=pk, user=request.user)
+    except Record.DoesNotExist:
+        return Response({'error': 'Record not found'}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = RecordSerializer(record)
+        return Response(serializer.data)
+    elif request.method == 'PUT':
+        serializer = RecordSerializer(record, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    elif request.method == 'DELETE':
+        record.delete()
+        return Response({'detail': 'Record deleted successfully.'})
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_summary(request):
+    summary = get_user_financial_summary(request.user)
+    return Response({
+        'income_total': str(summary['income_total']),
+        'expense_total': str(summary['expense_total']),
+        'balance': str(summary['balance']),
+    })
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_expense_breakdown(request):
+    expense_data = Record.objects.filter(user=request.user, type='Expense').values('category').annotate(total=Sum('amount')).order_by('-total')
+    return Response(list(expense_data))
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_analyzer(request):
+    income_data = Record.objects.filter(user=request.user, type='Income').values('category').annotate(total=Sum('amount')).order_by('-total')
+    expense_data = Record.objects.filter(user=request.user, type='Expense').values('category').annotate(total=Sum('amount')).order_by('-total')
+    return Response({
+        'income_categories': list(income_data),
+        'expense_categories': list(expense_data),
+    })
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_ai_insight(request):
+    query = request.data.get('query', '').lower()
+    response = process_query(query, request.user)
+    insights = generate_insights(request.user)
+    return Response({
+        'response': response,
+        'insights': insights,
+    })
